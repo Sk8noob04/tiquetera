@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tiquetera
 
-## Getting Started
+Tiquetera multi-evento que vende por WhatsApp, cobra con Yappy (validando el
+recibo con IA) o en efectivo en la puerta, y entrega entradas con QR.
+Plan completo: ver el documento "Tiquetera Bachata Panamá: cuestionario y plan".
 
-First, run the development server:
+Stack: Next.js 16 (App Router) en Vercel + Supabase (Postgres, Auth, Storage).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Estado
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- [x] Fase 1: esquema, roles con RLS, login del equipo, panel de eventos y tipos de entrada, QR del cartel
+- [ ] Fase 2: bot de WhatsApp (Cloud API)
+- [ ] Fase 3: lectura de recibos Yappy con IA y revisión manual
+- [ ] Fase 4: app de puerta (PWA offline, cortesía / efectivo + cantidad)
+- [ ] Fase 5: CRM, paquetes y reportes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Puesta en marcha
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Crea un proyecto en Supabase (región East US, Data API activo, **sin** "Grant API access to new tables automatically": la migración otorga los permisos) y aplica la migración:
+   ```bash
+   npx supabase link --project-ref <ref>
+   npx supabase db push
+   ```
+2. Copia `.env.example` a `.env.local` y llena las variables.
+3. Crea tu usuario en Supabase Auth (Authentication → Users → Add user) y
+   dale rol de admin desde el SQL editor:
+   ```sql
+   insert into perfiles (id, nombre, rol)
+   values ('<uuid del usuario>', 'Dany', 'admin');
+   ```
+4. `npm install && npm run dev` y entra a http://localhost:3000/login.
 
-## Learn More
+## Roles
 
-To learn more about Next.js, take a look at the following resources:
+| Rol | Puede |
+| --- | --- |
+| admin | Todo: eventos, precios, cortesías, revisión de recibos, auditoría |
+| vendedor | Clientes, órdenes y entradas |
+| portero | Ver entradas y registrar cobros de puerta a su nombre |
+| promotor | Ver eventos y sus propios códigos de descuento |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Las reglas viven en la base (Row Level Security), no solo en la interfaz.
+El bot de WhatsApp usa la service role en el servidor.
