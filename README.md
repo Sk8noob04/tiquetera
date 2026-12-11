@@ -9,7 +9,7 @@ Stack: Next.js 16 (App Router) en Vercel + Supabase (Postgres, Auth, Storage).
 ## Estado
 
 - [x] Fase 1: esquema, roles con RLS, login del equipo, panel de eventos y tipos de entrada, QR del cartel
-- [ ] Fase 2: bot de WhatsApp (Cloud API)
+- [x] Fase 2: bot de WhatsApp (Cloud API): compra, reserva con centavos únicos, recibo, cartel de puerta, paso a humano
 - [ ] Fase 3: lectura de recibos Yappy con IA y revisión manual
 - [ ] Fase 4: app de puerta (PWA offline, cortesía / efectivo + cantidad)
 - [ ] Fase 5: CRM, paquetes y reportes
@@ -29,6 +29,24 @@ Stack: Next.js 16 (App Router) en Vercel + Supabase (Postgres, Auth, Storage).
    values ('<uuid del usuario>', 'Dany', 'admin');
    ```
 4. `npm install && npm run dev` y entra a http://localhost:3000/login.
+
+## Bot de WhatsApp
+
+1. En [developers.facebook.com](https://developers.facebook.com) crea una app tipo Business con el producto WhatsApp y registra el número nuevo.
+2. Crea un System User en el Business Manager con permiso `whatsapp_business_messaging` y genera un token permanente.
+3. Llena las variables `WHATSAPP_*` de `.env.example` y genera las llaves de los QR con `npm run claves-qr`.
+4. Despliega en Vercel y en Meta configura el webhook:
+   - URL: `https://TU-DOMINIO/api/whatsapp/webhook`
+   - Verify token: el mismo valor de `WHATSAPP_VERIFY_TOKEN`
+   - Suscríbete al campo `messages`.
+
+Flujo: *hola* muestra las entradas → tipo → cantidad → nombre → reserva con monto exacto (centavos únicos) por los minutos que configures → el cliente manda la captura del Yappy. El mensaje `ENTRADA <código>` del cartel ofrece Yappy o efectivo; efectivo manda un QR de puerta firmado. *humano* pasa la conversación a una persona y *menu* la regresa al bot.
+
+## Pruebas
+
+```bash
+npm test
+```
 
 ## Roles
 
