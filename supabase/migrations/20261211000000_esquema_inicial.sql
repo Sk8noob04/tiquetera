@@ -359,6 +359,20 @@ create policy cobros_leer on cobros_puerta for select
 create policy auditoria_admin_leer on auditoria for select
   using (es_rol('admin'));
 
+-- ---------------------------------------------------------------------------
+-- Permisos del Data API
+-- El proyecto no da acceso automático a tablas nuevas, así que se otorga aquí.
+-- `anon` no recibe nada: los clientes de WhatsApp nunca hablan con la base.
+-- `authenticated` (el equipo) queda limitado además por las políticas de RLS.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on function public.rol_actual(), public.es_rol(rol_equipo[]) to authenticated;
+revoke all on auditoria from authenticated;
+grant select on auditoria to authenticated;
+
 -- Recibos en Storage privado (solo service role y admin)
 insert into storage.buckets (id, name, public)
 values ('comprobantes', 'comprobantes', false)

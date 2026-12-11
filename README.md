@@ -16,7 +16,7 @@ Stack: Next.js 16 (App Router) en Vercel + Supabase (Postgres, Auth, Storage).
 
 ## Puesta en marcha
 
-1. Crea un proyecto en Supabase y aplica la migración:
+1. Crea un proyecto en Supabase (región East US, Data API activo, **sin** "Grant API access to new tables automatically": la migración otorga los permisos) y aplica la migración:
    ```bash
    npx supabase link --project-ref <ref>
    npx supabase db push
